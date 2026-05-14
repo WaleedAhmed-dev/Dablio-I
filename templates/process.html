@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Chat Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ ts }}">
+    <style>
+        :root{--primary:#1F51FF;--primary-dark:#1A3FA8;--background:#FAFAFA;--surface:#FFFFFF;--text-primary:#212121;--text-secondary:#757575;--border:#E0E0E0}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Roboto','Inter',system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial;background:var(--background);color:var(--text-primary);min-height:100vh;padding:24px 16px}
+        .container{max-width:800px;margin:0 auto;background:var(--surface);border-radius:0;box-shadow:0 2px 4px rgba(0,0,0,0.08);padding:32px}
+        h2{font-size:1.25rem;margin:24px 0 16px 0;font-weight:500}
+        .btn{display:inline-block;padding:10px 24px;border-radius:4px;border:none;cursor:pointer;font-weight:500;font-size:0.875rem;text-transform:uppercase;letter-spacing:0.5px;font-family:inherit;transition:all .2s ease}
+        .btn-primary{background:var(--primary);color:white;box-shadow:0 2px 4px rgba(31,81,255,0.15)}
+        .btn-primary:hover{background:var(--primary-dark);box-shadow:0 4px 8px rgba(31,81,255,0.25)}
+        label{display:block;color:var(--text-primary);font-size:0.875rem;font-weight:500;margin-bottom:6px;margin-top:16px}
+        select,input[type="date"]{padding:12px;border-radius:0;border:1px solid var(--border);background:var(--surface);color:var(--text-primary);font-size:0.875rem;font-family:inherit;transition:all .2s ease}
+        select:focus,input[type="date"]:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(31,81,255,0.1)}
+        .date-group{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-top:16px}
+        .date-group > div{flex:1;min-width:150px}
+        .date-group label{margin:0 0 6px 0}
+        .stats{display:flex;gap:16px;margin-top:24px;flex-wrap:wrap}
+        .stat{background:var(--background);padding:16px;border-radius:0;min-width:160px;border:1px solid var(--border)}
+        .stat h3{margin:0;font-size:0.875rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px}
+        .stat p{margin:8px 0 0;color:var(--text-primary);font-size:1.5rem;font-weight:500}
+        .messages{margin-top:24px;list-style:none;max-height:400px;overflow:auto;padding:0}
+        .messages li{padding:12px;border-bottom:1px solid var(--border);background:var(--surface);color:var(--text-primary);font-size:0.875rem}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="brand">
+                <h1>Chat Details</h1>
+                <p class="upload-hint">Filter messages and inspect content.</p>
+            </div>
+        </header>
+
+        <form method="POST" action="/helper" class="controls">
+            <label for="user-select">Choose user</label>
+            <select name="selected_user" id="user-select" required>
+                <option value="" disabled {% if not user %}selected{% endif %}> Select a user </option>
+                {% for u in users %}
+                    <option value="{{ u }}" {% if u == user %}selected{% endif %}>{{ u }}</option>
+                {% endfor %}
+            </select>
+            <div class="date-group">
+                <div>
+                    <label for="start-date">Start date</label>
+                    <input type="date" id="start-date" name="start_date" value="{{ start_date or '' }}">
+                </div>
+                <div>
+                    <label for="end-date">End date</label>
+                    <input type="date" id="end-date" name="end_date" value="{{ end_date or '' }}">
+                </div>
+                <button class="btn btn-primary" type="submit">Apply</button>
+            </div>
+        </form>
+
+        <section class="stats">
+            <div class="stat">
+                <h3>Member</h3>
+                <p>{{ user }}</p>
+            </div>
+            <div class="stat">
+                <h3>Message Count</h3>
+                <p>{{ mes_count }}</p>
+            </div>
+        </section>
+
+        <h2 style="margin-top:18px">Messages</h2>
+        <ul class="messages">
+                {% for item in messeges %}
+                    <li><strong>{{ item.datetime }}</strong>: {{ item.messege }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <script>
+        // Find and log the style.css link (not the Google Font)
+        const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'));
+        const styleLink = links.find(l => l.href.includes('style.css'));
+        console.log('style.css href (process):', styleLink?.href || 'NOT FOUND');
+        console.log('All stylesheets:', links.map(l => l.href));
+    </script>
+</body>
+</html>
+</html>

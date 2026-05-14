@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whatsapp Chat Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ ts }}">
+    <style>
+        :root{--primary:#1F51FF;--primary-dark:#1A3FA8;--background:#FAFAFA;--surface:#FFFFFF;--text-primary:#212121;--text-secondary:#757575;--border:#E0E0E0}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Roboto','Inter',system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial;background:var(--background);color:var(--text-primary);min-height:100vh;padding:24px 16px}
+        .container{max-width:800px;margin:0 auto;background:var(--surface);border-radius:0;box-shadow:0 2px 4px rgba(0,0,0,0.08);padding:32px}
+        .btn{display:inline-block;padding:10px 24px;border-radius:4px;border:none;cursor:pointer;font-weight:500;font-size:0.875rem;text-transform:uppercase;letter-spacing:0.5px;font-family:inherit;transition:all .2s ease}
+        .btn-primary{background:var(--primary);color:white;box-shadow:0 2px 4px rgba(31,81,255,0.15)}
+        .btn-primary:hover{background:var(--primary-dark);box-shadow:0 4px 8px rgba(31,81,255,0.25)}
+        .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-primary);padding:8px 16px}
+        .btn-ghost:hover{background:var(--background)}
+        .upload-area{border:2px dashed var(--border);border-radius:0;padding:32px 24px;text-align:center;background:var(--background);transition:all .2s ease}
+        .upload-area.dragover{border-color:var(--primary);background:#F3F7FF;box-shadow:0 2px 8px rgba(31,81,255,0.12)}
+        .form-row{display:flex;gap:12px;align-items:center;margin-top:20px;flex-wrap:wrap}
+        .file-name{flex:1;color:var(--text-secondary);font-size:0.875rem}
+        input[type="file"]{display:none}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="brand">
+                <h1>WhatsApp Chat Analyzer</h1>
+                <p>Upload a chat export to see quick insights.</p>
+            </div>
+        </header>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-text">Drop your exported chat here</div>
+            <div class="upload-hint">Supported formats: .txt • Max size: 16MB</div>
+
+            <div class="form-row">
+                <span class="file-name" id="fileName">No file chosen</span>
+                <button type="button" class="btn btn-ghost" onclick="document.getElementById('fileInput').click();return false;">Browse</button>
+            </div>
+        </div>
+
+        <form method="POST" action="/process" enctype="multipart/form-data" class="controls">
+            <input type="file" id="fileInput" name="file" accept=".txt" onchange="handleFile(event)">
+            <button class="btn btn-primary" type="submit">Upload</button>
+        </form>
+
+        <section class="stats" aria-hidden="true">
+            <div class="stat">
+                <h3>Fast & Private</h3>
+                <p>Processing happens locally on the server.</p>
+            </div>
+            <div class="stat">
+                <h3>Clean UI</h3>
+                <p>Responsive layout for any device.</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Find and log the style.css link (not the Google Font)
+        const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'));
+        const styleLink = links.find(l => l.href.includes('style.css'));
+        console.log('style.css href:', styleLink?.href || 'NOT FOUND');
+        console.log('All stylesheets:', links.map(l => l.href));
+        
+        function handleFile(e){
+            const f = e.target.files[0];
+            document.getElementById('fileName').textContent = f ? f.name : 'No file chosen';
+        }
+        // drag & drop visual
+        const uploadArea = document.getElementById('uploadArea');
+        uploadArea.addEventListener('dragover', (ev)=>{ev.preventDefault();uploadArea.classList.add('dragover')});
+        uploadArea.addEventListener('dragleave', ()=>uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', (ev)=>{ev.preventDefault();uploadArea.classList.remove('dragover');const files = ev.dataTransfer.files; if(files.length) {document.getElementById('fileInput').files = files;handleFile({target:{files}})}});
+    </script>
+</body>
+</html>
